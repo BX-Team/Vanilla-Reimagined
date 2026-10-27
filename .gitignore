@@ -3,3 +3,8 @@
 
 # Exclude exported Modrinth modpacks
 *.mrpack
+
+# Riven cache and build output
+.riven/
+dist/
+exports/

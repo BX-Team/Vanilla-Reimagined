@@ -5,6 +5,9 @@ on:
     branches:
       - master
 
+env:
+  RIVEN_VERSION: v1.2.1
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -16,30 +19,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version: "stable"
+      - name: Install Riven
+        run: |
+          curl -fsSL "https://github.com/BX-Team/Riven/releases/download/${RIVEN_VERSION}/riven-cli-x86_64-linux.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin riven
+          riven --version
 
-      - name: Install packwiz
-        run: go install github.com/packwiz/packwiz@latest
+      - name: Check modpack
+        run: riven check
+
+      - name: Read pack metadata
+        id: pack
+        run: |
+          echo "version=$(jq -r .version riven.json)" >> "$GITHUB_OUTPUT"
+          echo "minecraft=$(jq -r .minecraft riven.json)" >> "$GITHUB_OUTPUT"
+          echo "loader=$(jq -r .loader.type riven.json)" >> "$GITHUB_OUTPUT"
 
       - name: Export modpack
-        run: packwiz modrinth export
-
-      - name: Parse modpack version
-        uses: SebRollen/toml-action@v1.2.0
-        id: pack_version
-        with:
-          file: pack.toml
-          field: version
-
-      - name: Parse Minecraft version
-        uses: SebRollen/toml-action@v1.2.0
-        id: pack_minecraft
-        with:
-          file: pack.toml
-          field: versions.minecraft
+        run: riven export mrpack --out "Vanilla Reimagined-${{ steps.pack.outputs.version }}.mrpack"
 
       - name: Get Commit Message
         id: commit_msg
@@ -62,17 +59,17 @@ jobs:
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           modrinth-featured: true
           modrinth-unfeature-mode: subset
-          modrinth-version: ${{ steps.pack_version.outputs.value }}
-          modrinth-version-type: beta # Change as needed: alpha, beta, release
+          modrinth-version: ${{ steps.pack.outputs.version }}
+          modrinth-version-type: release # Change as needed: alpha, beta, release
 
-          github-tag: ${{ steps.pack_version.outputs.value }}
+          github-tag: ${{ steps.pack.outputs.version }}
           github-prerelease: false
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-          name: "Vanilla Reimagined ${{ steps.pack_version.outputs.value }}"
+          name: "Vanilla Reimagined ${{ steps.pack.outputs.version }}"
           files: "*.mrpack"
           loaders: |
-            fabric
+            ${{ steps.pack.outputs.loader }}
           game-versions: |
-            ${{ steps.pack_minecraft.outputs.value }}
+            ${{ steps.pack.outputs.minecraft }}
           changelog: ${{ steps.commit_msg.outputs.body }}

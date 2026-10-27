@@ -1,6 +1,6 @@
 <div align="center">
 
-![Banner](https://raw.githubusercontent.com/BX-Team/Vanilla-Reimagined/master/assets/banner.png)
+![Banner](https://raw.githubusercontent.com/BX-Team/Vanilla-Reimagined/master/.github/branding/banner.png)
 
 A collection of mods to heavily optimize the game and bringing back Optifine features.
 
@@ -30,3 +30,9 @@ The versioning format is `<MC version>-x.y.z`, where:
 - `z` means that some mod has been updated and no substantial changes otherwise.
 
 Also, with every Minecraft release - `x.y.z` resets to 1.0.0 because for every Minecraft version different mod sets presented.
+
+---
+
+### Contributing
+
+The pack is built with [Riven](https://github.com/BX-Team/Riven). See [CONTRIBUTING.md](https://github.com/BX-Team/Vanilla-Reimagined/blob/master/CONTRIBUTING.md) for how to add mods, change configs and test the pack.
