@@ -6,7 +6,7 @@ on:
       - master
 
 env:
-  RIVEN_VERSION: v1.2.1
+  RIVEN_VERSION: v1.3.2
 
 jobs:
   publish:
